@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CineVault — Reviews & Collector</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --crimson: #8b1a1a;
+    --crimson-light: #c0392b;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --dark2: #1a1a1a;
+    --dark3: #222222;
+    --white: #f5f0e8;
+    --grey: #888;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.98), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--white); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 4rem 6rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 70% 40%, rgba(139,26,26,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 70%, rgba(201,168,76,0.1) 0%, transparent 60%),
+      linear-gradient(160deg, #0a0a0a 0%, #111 40%, #0d0608 100%);
+  }
+
+  .hero-filmstrip {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    opacity: 0.15;
+    overflow: hidden;
+  }
+
+  .filmstrip-row {
+    display: flex;
+    gap: 3px;
+    flex: 1;
+  }
+
+  .filmstrip-cell {
+    flex: 1;
+    background: var(--dark3);
+    border-radius: 1px;
+  }
+
+  .filmstrip-cell:nth-child(odd) { background: var(--dark2); }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .hero-tag {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 12vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 0.2em;
+  }
+
+  h1 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.7em;
+  }
+
+  .hero-desc {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 300;
+    color: rgba(245,240,232,0.65);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.3);
+  }
+
+  .btn-outline {
+    border: 1px solid rgba(245,240,232,0.25);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .hero-stats {
+    position: absolute;
+    right: 4rem;
+    bottom: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    z-index: 2;
+    animation: fadeUp 1.4s ease 0.3s both;
+  }
+
+  .stat {
+    text-align: right;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 7rem 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 0.03em;
+    line-height: 0.95;
+    color: var(--white);
+  }
+
+  h2 span { color: var(--gold); }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--dark3), transparent);
+    align-self: center;
+  }
+
+  /* ── LATEST REVIEWS ── */
+  #reviews { background: var(--dark); }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5px;
+  }
+
+  .review-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--dark2);
+  }
+
+  .review-card.featured {
+    grid-row: 1 / 3;
+  }
+
+  .review-card-inner {
+    position: relative;
+    padding: 2.5rem;
+    height: 100%;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 0.5s ease;
+  }
+
+  .review-card.featured .review-card-inner { min-height: 520px; }
+
+  .card-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease;
+    filter: brightness(0.35) saturate(0.8);
+  }
+
+  .review-card:hover .card-bg { transform: scale(1.06); filter: brightness(0.45) saturate(1); }
+
+  .card-genre {
+    position: absolute;
+    top: 1.5rem; left: 1.5rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(0,0,0,0.5);
+    padding: 0.3rem 0.7rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-rating {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--gold);
+    background: rgba(0,0,0,0.6);
+    padding: 0.2rem 0.6rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-content { position: relative; z-index: 1; }
+
+  .card-type {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+
+  .review-card.featured .card-title { font-size: 2.4rem; }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .review-card.featured .card-desc { display: block; }
+
+  .card-meta {
+    font-size: 0.7rem;
+    color: var(--grey);
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TV SERIES ── */
+  #series { background: var(--black); }
+
+  .series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .series-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .series-item::before {
+    content: '';
+    position: absolute;
+    left: -4rem;
+    right: -4rem;
+    top: 0; bottom: 0;
+    background: var(--dark2);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+  }
+
+  .series-item:hover::before { opacity: 1; }
+  .series-item:hover .series-title { color: var(--gold); }
+
+  .series-num {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+  }
+
+  .series-info {}
+
+  .series-genre-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--crimson-light);
+    margin-bottom: 0.3rem;
+  }
+
+  .series-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    transition: color 0.3s;
+    margin-bottom: 0.3rem;
+  }
+
+  .series-meta {
+    font-size: 0.72rem;
+    color: var(--grey);
+  }
+
+  .series-rating-block {
+    text-align: right;
+  }
+
+  .series-score {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .series-score-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+    text-transform: uppercase;
+  }
+
+  .stars {
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── COLLECTION ── */
+  #collection { background: var(--dark); }
+
+  .collection-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    margin-bottom: 4rem;
+    align-items: center;
+  }
+
+  .collection-text p {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+
+  .platform-badges {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .collection-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+  }
+
+  .cstat {
+    background: var(--dark3);
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  .cstat-num {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .cstat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-top: 0.5rem;
+  }
+
+  /* ── COLLECTION TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+
+  th {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.75);
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); color: var(--white); }
+
+  .status {
+    display: inline-block;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+  }
+
+  .status.available { background: rgba(46,125,50,0.2); color: #81c784; border: 1px solid rgba(46,125,50,0.3); }
+  .status.redeemed { background: rgba(100,100,100,0.15); color: var(--grey); border: 1px solid rgba(100,100,100,0.2); }
+  .status.trade { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+
+  .platform-tag {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    background: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+    min-height: 80vh;
+    align-items: stretch;
+  }
+
+  .about-visual {
+    background:
+      radial-gradient(ellipse 80% 80% at 50% 50%, rgba(139,26,26,0.3) 0%, transparent 70%),
+      var(--dark2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-visual::before {
+    content: '🎬';
+    font-size: 18rem;
+    opacity: 0.04;
+    position: absolute;
+    line-height: 1;
+  }
+
+  .about-avatar {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: var(--dark3);
+    border: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 60px rgba(201,168,76,0.2);
+  }
+
+  .about-content {
+    padding: 7rem 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .about-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-content h2 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    margin-bottom: 2rem;
+  }
+
+  .about-content p {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-socials {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+  }
+
+  .social-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.3s;
+  }
+
+  .social-link:hover { color: var(--gold); }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--dark);
+    text-align: center;
+  }
+
+  .contact-inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .contact-inner p {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    padding: 1rem 1.2rem;
+    outline: none;
+    transition: border-color 0.3s;
+    appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--grey); }
+  textarea { resize: vertical; min-height: 120px; }
+
+  label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--gold);
+  }
+
+  .footer-logo span { color: rgba(255,255,255,0.3); }
+
+  footer p {
+    font-size: 0.72rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── DIVIDER ── */
+  .gold-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin: 2rem 0;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .hero { padding: 0 1.5rem 4rem; }
+    .hero-stats { right: 1.5rem; bottom: 4rem; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .review-card.featured { grid-row: auto; }
+    .collection-intro { grid-template-columns: 1fr; gap: 3rem; }
+    #about { grid-template-columns: 1fr; }
+    .about-visual { min-height: 300px; }
+    .about-content { padding: 4rem 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .series-item { grid-template-columns: 50px 1fr auto; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Cine<span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#series">TV Series</a></li>
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-filmstrip" aria-hidden="true">
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Est. 2024 · Film & Television</div>
+    <h1>Cine<br><em>Vault</em></h1>
+    <p class="hero-desc">Honest reviews. Rare codes. A collector's passion for cinema and television in every frame.</p>
+    <div class="hero-ctas">
+      <a href="#reviews" class="btn-primary">Latest Reviews</a>
