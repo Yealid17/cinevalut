@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CineVault — Reviews & Collector</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --crimson: #8b1a1a;
+    --crimson-light: #c0392b;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --dark2: #1a1a1a;
+    --dark3: #222222;
+    --white: #f5f0e8;
+    --grey: #888;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.98), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--white); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 4rem 6rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 70% 40%, rgba(139,26,26,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 70%, rgba(201,168,76,0.1) 0%, transparent 60%),
+      linear-gradient(160deg, #0a0a0a 0%, #111 40%, #0d0608 100%);
+  }
+
+  .hero-filmstrip {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    opacity: 0.15;
+    overflow: hidden;
+  }
+
+  .filmstrip-row {
+    display: flex;
+    gap: 3px;
+    flex: 1;
+  }
+
+  .filmstrip-cell {
+    flex: 1;
+    background: var(--dark3);
+    border-radius: 1px;
+  }
+
+  .filmstrip-cell:nth-child(odd) { background: var(--dark2); }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .hero-tag {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 12vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 0.2em;
+  }
+
+  h1 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.7em;
+  }
+
+  .hero-desc {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 300;
+    color: rgba(245,240,232,0.65);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.3);
+  }
+
+  .btn-outline {
+    border: 1px solid rgba(245,240,232,0.25);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .hero-stats {
+    position: absolute;
+    right: 4rem;
+    bottom: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    z-index: 2;
+    animation: fadeUp 1.4s ease 0.3s both;
+  }
+
+  .stat {
+    text-align: right;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 7rem 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 0.03em;
+    line-height: 0.95;
+    color: var(--white);
+  }
+
+  h2 span { color: var(--gold); }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--dark3), transparent);
+    align-self: center;
+  }
+
+  /* ── LATEST REVIEWS ── */
+  #reviews { background: var(--dark); }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5px;
+  }
+
+  .review-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--dark2);
+  }
+
+  .review-card.featured {
+    grid-row: 1 / 3;
+  }
+
+  .review-card-inner {
+    position: relative;
+    padding: 2.5rem;
+    height: 100%;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 0.5s ease;
+  }
+
+  .review-card.featured .review-card-inner { min-height: 520px; }
+
+  .card-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease;
+    filter: brightness(0.35) saturate(0.8);
+  }
+
+  .review-card:hover .card-bg { transform: scale(1.06); filter: brightness(0.45) saturate(1); }
+
+  .card-genre {
+    position: absolute;
+    top: 1.5rem; left: 1.5rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(0,0,0,0.5);
+    padding: 0.3rem 0.7rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-rating {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--gold);
+    background: rgba(0,0,0,0.6);
+    padding: 0.2rem 0.6rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-content { position: relative; z-index: 1; }
+
+  .card-type {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+
+  .review-card.featured .card-title { font-size: 2.4rem; }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .review-card.featured .card-desc { display: block; }
+
+  .card-meta {
+    font-size: 0.7rem;
+    color: var(--grey);
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TV SERIES ── */
+  #series { background: var(--black); }
+
+  .series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .series-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .series-item::before {
+    content: '';
+    position: absolute;
+    left: -4rem;
+    right: -4rem;
+    top: 0; bottom: 0;
+    background: var(--dark2);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+  }
+
+  .series-item:hover::before { opacity: 1; }
+  .series-item:hover .series-title { color: var(--gold); }
+
+  .series-num {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+  }
+
+  .series-info {}
+
+  .series-genre-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--crimson-light);
+    margin-bottom: 0.3rem;
+  }
+
+  .series-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    transition: color 0.3s;
+    margin-bottom: 0.3rem;
+  }
+
+  .series-meta {
+    font-size: 0.72rem;
+    color: var(--grey);
+  }
+
+  .series-rating-block {
+    text-align: right;
+  }
+
+  .series-score {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .series-score-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+    text-transform: uppercase;
+  }
+
+  .stars {
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── COLLECTION ── */
+  #collection { background: var(--dark); }
+
+  .collection-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    margin-bottom: 4rem;
+    align-items: center;
+  }
+
+  .collection-text p {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+
+  .platform-badges {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .collection-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+  }
+
+  .cstat {
+    background: var(--dark3);
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  .cstat-num {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .cstat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-top: 0.5rem;
+  }
+
+  /* ── COLLECTION TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+
+  th {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.75);
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); color: var(--white); }
+
+  .status {
+    display: inline-block;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+  }
+
+  .status.available { background: rgba(46,125,50,0.2); color: #81c784; border: 1px solid rgba(46,125,50,0.3); }
+  .status.redeemed { background: rgba(100,100,100,0.15); color: var(--grey); border: 1px solid rgba(100,100,100,0.2); }
+  .status.trade { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+
+  .platform-tag {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    background: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+    min-height: 80vh;
+    align-items: stretch;
+  }
+
+  .about-visual {
+    background:
+      radial-gradient(ellipse 80% 80% at 50% 50%, rgba(139,26,26,0.3) 0%, transparent 70%),
+      var(--dark2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-visual::before {
+    content: '🎬';
+    font-size: 18rem;
+    opacity: 0.04;
+    position: absolute;
+    line-height: 1;
+  }
+
+  .about-avatar {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: var(--dark3);
+    border: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 60px rgba(201,168,76,0.2);
+  }
+
+  .about-content {
+    padding: 7rem 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .about-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-content h2 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    margin-bottom: 2rem;
+  }
+
+  .about-content p {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-socials {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+  }
+
+  .social-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.3s;
+  }
+
+  .social-link:hover { color: var(--gold); }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--dark);
+    text-align: center;
+  }
+
+  .contact-inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .contact-inner p {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    padding: 1rem 1.2rem;
+    outline: none;
+    transition: border-color 0.3s;
+    appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--grey); }
+  textarea { resize: vertical; min-height: 120px; }
+
+  label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--gold);
+  }
+
+  .footer-logo span { color: rgba(255,255,255,0.3); }
+
+  footer p {
+    font-size: 0.72rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── DIVIDER ── */
+  .gold-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin: 2rem 0;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .hero { padding: 0 1.5rem 4rem; }
+    .hero-stats { right: 1.5rem; bottom: 4rem; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .review-card.featured { grid-row: auto; }
+    .collection-intro { grid-template-columns: 1fr; gap: 3rem; }
+    #about { grid-template-columns: 1fr; }
+    .about-visual { min-height: 300px; }
+    .about-content { padding: 4rem 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .series-item { grid-template-columns: 50px 1fr auto; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Cine<span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#series">TV Series</a></li>
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-filmstrip" aria-hidden="true">
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+    <div class="filmstrip-row"><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div><div class="filmstrip-cell"></div></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Est. 2024 · Film & Television</div>
+    <h1>Cine<br><em>Vault</em></h1>
+    <p class="hero-desc">Honest reviews. Rare codes. A collector's passion for cinema and television in every frame.</p>
+    <div class="hero-ctas">
+      <a href="#reviews" class="btn-primary">Latest Reviews</a>
+      <a href="#collection" class="btn-outline">My Collection</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-number">142</div>
+      <div class="stat-label">Films Reviewed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">38</div>
+      <div class="stat-label">Series Covered</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">211</div>
+      <div class="stat-label">Codes Collected</div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-header reveal">
+    <span class="section-label">Movies</span>
+    <h2>Latest <span>Reviews</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="reviews-grid reveal">
+
+    <!-- FEATURED -->
+    <div class="review-card featured">
+      <div class="card-inner" style="position:relative;padding:2.5rem;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;">
+        <div class="card-bg" style="background: linear-gradient(135deg, #1a0a0a 0%, #2d1515 40%, #0a0a1a 100%); filter:brightness(1) saturate(1);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:8rem;opacity:0.12;">🎬</div>
+        <div class="card-genre">Sci-Fi / Drama</div>
+        <div class="card-rating">9.4</div>
+        <div class="card-content">
+          <div class="card-type">🎬 Feature Film · 2024</div>
+          <div class="card-title">Dune: Part Two</div>
+          <p class="card-desc">Villeneuve's magnum opus continues with breathtaking scope. A rare sequel that eclipses its predecessor — the sandworm riding sequence alone is worth the price of admission a hundred times over.</p>
+          <div class="gold-divider"></div>
+          <div class="card-meta">Reviewed April 2024 · Runtime: 2h 46m</div>
+          <div class="stars" style="margin-top:0.5rem;">★★★★★</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="review-card">
+      <div class="review-card-inner">
+        <div class="card-bg" style="background: linear-gradient(135deg, #0a1a0a, #151a0a);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:5rem;opacity:0.1;">🌿</div>
+        <div class="card-genre">Thriller</div>
+        <div class="card-rating">8.1</div>
+        <div class="card-content">
+          <div class="card-type">🎬 Feature Film · 2024</div>
+          <div class="card-title">Civil War</div>
+          <div class="card-meta">Reviewed March 2024</div>
+          <div class="stars">★★★★☆</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="review-card">
+      <div class="review-card-inner">
+        <div class="card-bg" style="background: linear-gradient(135deg, #0a0a1a, #1a0a2a);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:5rem;opacity:0.1;">🌙</div>
+        <div class="card-genre">Horror</div>
+        <div class="card-rating">7.8</div>
+        <div class="card-content">
+          <div class="card-type">🎬 Feature Film · 2023</div>
+          <div class="card-title">Talk to Me</div>
+          <div class="card-meta">Reviewed Feb 2024</div>
+          <div class="stars">★★★★☆</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="review-card">
+      <div class="review-card-inner">
+        <div class="card-bg" style="background: linear-gradient(135deg, #1a1a0a, #2a1a0a);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:5rem;opacity:0.1;">🔥</div>
+        <div class="card-genre">Biography</div>
+        <div class="card-rating">8.9</div>
+        <div class="card-content">
+          <div class="card-type">🎬 Feature Film · 2023</div>
+          <div class="card-title">Oppenheimer</div>
+          <div class="card-meta">Reviewed Jan 2024</div>
+          <div class="stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TV SERIES -->
+<section id="series">
+  <div class="section-header reveal">
+    <span class="section-label">Series</span>
+    <h2>TV <span>Series</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="series-list reveal">
+
+    <div class="series-item">
+      <div class="series-num">01</div>
+      <div class="series-info">
+        <div class="series-genre-tag">Drama / Crime</div>
+        <div class="series-title">Shōgun</div>
+        <div class="series-meta">FX · 2024 · Season 1 Complete</div>
+      </div>
+      <div class="series-rating-block">
+        <div class="series-score">9.6</div>
+        <div class="stars">★★★★★</div>
+        <div class="series-score-label">Masterpiece</div>
+      </div>
+    </div>
+
+    <div class="series-item">
+      <div class="series-num">02</div>
+      <div class="series-info">
+        <div class="series-genre-tag">Sci-Fi / Thriller</div>
+        <div class="series-title">Severance</div>
+        <div class="series-meta">Apple TV+ · Season 2 · 2025</div>
+      </div>
+      <div class="series-rating-block">
+        <div class="series-score">9.2</div>
+        <div class="stars">★★★★★</div>
+        <div class="series-score-label">Essential</div>
+      </div>
+    </div>
+
+    <div class="series-item">
+      <div class="series-num">03</div>
+      <div class="series-info">
+        <div class="series-genre-tag">Fantasy / Drama</div>
+        <div class="series-title">House of the Dragon</div>
+        <div class="series-meta">HBO · Season 2 · 2024</div>
+      </div>
+      <div class="series-rating-block">
+        <div class="series-score">8.4</div>
+        <div class="stars">★★★★☆</div>
+        <div class="series-score-label">Excellent</div>
+      </div>
+    </div>
+
+    <div class="series-item">
+      <div class="series-num">04</div>
+      <div class="series-info">
+        <div class="series-genre-tag">Comedy / Drama</div>
+        <div class="series-title">The Bear</div>
+        <div class="series-meta">FX · Season 3 · 2024</div>
+      </div>
+      <div class="series-rating-block">
+        <div class="series-score">8.8</div>
+        <div class="stars">★★★★★</div>
+        <div class="series-score-label">Exceptional</div>
+      </div>
+    </div>
+
+    <div class="series-item">
+      <div class="series-num">05</div>
+      <div class="series-info">
+        <div class="series-genre-tag">Thriller / Crime</div>
+        <div class="series-title">True Detective: Night Country</div>
+        <div class="series-meta">HBO · Season 4 · 2024</div>
+      </div>
+      <div class="series-rating-block">
+        <div class="series-score">7.9</div>
+        <div class="stars">★★★★☆</div>
+        <div class="series-score-label">Very Good</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section id="collection">
+  <div class="section-header reveal">
+    <span class="section-label">Codes</span>
+    <h2>My <span>Collection</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="collection-intro reveal">
+    <div class="collection-text">
+      <p>I collect digital redemption codes from physical media — Blu-rays, 4K UHDs, and collector's editions. These are Movies Anywhere, Vudu, Apple TV, and Amazon codes I've redeemed or have available for trade.</p>
+      <p>Looking to trade? Reach out through the contact section below. I'm always hunting for 4K codes and steelbook editions.</p>
+      <div class="platform-badges">
+        <span class="badge">Movies Anywhere</span>
+        <span class="badge">Vudu</span>
+        <span class="badge">Apple TV</span>
+        <span class="badge">Amazon</span>
+        <span class="badge">Google Play</span>
+      </div>
+    </div>
+    <div class="collection-stats-grid">
+      <div class="cstat"><span class="cstat-num">211</span><div class="cstat-label">Total Codes</div></div>
+      <div class="cstat"><span class="cstat-num">87</span><div class="cstat-label">Available</div></div>
+      <div class="cstat"><span class="cstat-num">54</span><div class="cstat-label">For Trade</div></div>
+      <div class="cstat"><span class="cstat-num">4K</span><div class="cstat-label">Preferred Format</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Year</th>
+          <th>Format</th>
+          <th>Platform</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>001</td>
+          <td><strong>Dune: Part Two</strong></td>
+          <td>2024</td>
+          <td>4K UHD</td>
+          <td><span class="platform-tag">Movies Anywhere</span></td>
+          <td><span class="status available">Available</span></td>
+        </tr>
+        <tr>
+          <td>002</td>
+          <td><strong>Oppenheimer</strong></td>
+          <td>2023</td>
+          <td>4K UHD</td>
+          <td><span class="platform-tag">Vudu</span></td>
+          <td><span class="status trade">For Trade</span></td>
+        </tr>
+        <tr>
+          <td>003</td>
+          <td><strong>Poor Things</strong></td>
+          <td>2023</td>
+          <td>HD</td>
+          <td><span class="platform-tag">Apple TV</span></td>
+          <td><span class="status redeemed">Redeemed</span></td>
+        </tr>
+        <tr>
+          <td>004</td>
+          <td><strong>The Creator</strong></td>
+          <td>2023</td>
+          <td>4K UHD</td>
+          <td><span class="platform-tag">Movies Anywhere</span></td>
+          <td><span class="status available">Available</span></td>
+        </tr>
+        <tr>
+          <td>005</td>
+          <td><strong>Past Lives</strong></td>
+          <td>2023</td>
+          <td>HD</td>
+          <td><span class="platform-tag">Vudu</span></td>
+          <td><span class="status trade">For Trade</span></td>
+        </tr>
+        <tr>
+          <td>006</td>
+          <td><strong>Mission: Impossible – Dead Reckoning</strong></td>
+          <td>2023</td>
+          <td>4K UHD</td>
+          <td><span class="platform-tag">Amazon</span></td>
+          <td><span class="status redeemed">Redeemed</span></td>
+        </tr>
+        <tr>
+          <td>007</td>
+          <td><strong>Killers of the Flower Moon</strong></td>
+          <td>2023</td>
+          <td>HD</td>
+          <td><span class="platform-tag">Apple TV</span></td>
+          <td><span class="status available">Available</span></td>
+        </tr>
+        <tr>
+          <td>008</td>
+          <td><strong>Guardians of the Galaxy Vol. 3</strong></td>
+          <td>2023</td>
+          <td>4K UHD</td>
+          <td><span class="platform-tag">Movies Anywhere</span></td>
+          <td><span class="status trade">For Trade</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding:0;">
+  <div class="about-visual">
+    <div class="about-avatar">🎥</div>
+  </div>
+  <div class="about-content reveal">
+    <div class="about-tag">The Reviewer Behind the Lens</div>
+    <h2>About <span>Me</span></h2>
+    <div class="gold-divider"></div>
+    <p>I'm a lifelong cinephile who believes every film deserves a second watch and every collector's edition deserves a proper home. I've been reviewing movies and TV series since 2019, with a focus on craft, storytelling, and what makes a film genuinely resonate.</p>
+    <p>Beyond reviews, I'm an obsessive collector of physical media — Blu-rays, 4K steelbooks, and the digital codes that come with them. This site is my archive, my reviews hub, and my trading post all in one.</p>
+    <div class="about-socials">
+      <a href="#" class="social-link">📽 Letterboxd</a>
+      <a href="#" class="social-link">🐦 Twitter/X</a>
+      <a href="#" class="social-link">📺 IMDb</a>
+      <a href="#" class="social-link">▶ YouTube</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner reveal">
+    <div class="section-header" style="justify-content:center;text-align:center;flex-direction:column;gap:1rem;">
+      <h2>Get In <span>Touch</span></h2>
+      <p style="font-family:var(--font-serif);font-size:1.1rem;color:rgba(245,240,232,0.55);max-width:400px;margin:0 auto;">For collaborations, code trades, or just talking cinema — my inbox is always open.</p>
+    </div>
+
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@email.com" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select>
+          <option value="">Select a topic...</option>
+          <option>Code Trade Request</option>
+          <option>Review Collaboration</option>
+          <option>General Inquiry</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea placeholder="Tell me what you're looking for or which codes you have to trade..."></textarea>
+      </div>
+      <button class="btn-primary" style="border:none;cursor:pointer;align-self:flex-start;font-size:0.75rem;">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Cine<span>Vault</span></div>
+  <p>© 2024 CineVault · All reviews are personal opinions · No codes are sold, only traded</p>
+  <p style="color:var(--gold);font-size:0.72rem;letter-spacing:0.1em;">FILM · TELEVISION · COLLECTING</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav color shift
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 80) {
+      nav.style.background = 'rgba(10,10,10,0.97)';
+      nav.style.backdropFilter = 'blur(12px)';
+    } else {
+      nav.style.background = 'linear-gradient(to bottom, rgba(10,10,10,0.98), transparent)';
+      nav.style.backdropFilter = 'blur(2px)';
+    }
+  });
+
+  // Card hover glow
+  document.querySelectorAll('.review-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.style.zIndex = '2';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.zIndex = '1';
+    });
+  });
+
+  // Contact form submit
+  document.querySelector('.btn-primary[style]')?.addEventListener('click', () => {
+    alert('Message sent! (Connect this to a real form backend like Formspree or EmailJS)');
+  });
+</script>
+
+</body>
+</html>
